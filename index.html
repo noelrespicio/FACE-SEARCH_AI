@@ -7,8 +7,7 @@
 <title>Face Search AI</title>
 
 <!-- Face detection library -->
-<script src="https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/build/common.min.js"></script>
-
+<script src="https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/dist/face-api.min.js"></script>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
 
@@ -529,8 +528,8 @@ let modelLoaded = false;
 let detectionCount = 0;
 
 const MODEL_URL =
-"https://raw.githubusercontent.com/justadudewhohacks/face-api.js/master/weights";
-
+"https://cdn.jsdelivr.net/gh/cgarciagl/face-api.js@0.22.2/weights";
+  
 function addHistory(message) {
   const history = document.getElementById("history");
 
@@ -545,28 +544,38 @@ function addHistory(message) {
 }
 
 async function loadModel() {
+async function loadModel() {
   if (modelLoaded) return true;
 
-  document.getElementById("statusStat").innerText = "Loading...";
+  const status = document.getElementById("statusStat");
+  const result = document.getElementById("scanResult");
 
   try {
+    status.innerText = "Loading...";
+
+    if (!window.faceapi) {
+      throw new Error("Face API library failed to load.");
+    }
+
     await faceapi.nets.tinyFaceDetector.loadFromUri(MODEL_URL);
 
     modelLoaded = true;
-    document.getElementById("statusStat").innerText = "Ready";
+    status.innerText = "Ready";
+    result.textContent = "Face detection model loaded successfully.";
 
     return true;
 
   } catch (error) {
-    document.getElementById("statusStat").innerText = "Unavailable";
+    console.error("Model loading error:", error);
 
-    document.getElementById("scanResult").textContent =
-      "Unable to load the face detection model. Check your internet connection and try again.";
+    status.innerText = "Error";
+    result.textContent =
+      "Model loading failed: " + error.message +
+      ". Check your internet connection or model server.";
 
     return false;
   }
 }
-
 // IMAGE UPLOAD
 
 fileInput.addEventListener("change", function(e) {
