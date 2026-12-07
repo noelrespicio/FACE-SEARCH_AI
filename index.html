@@ -7,7 +7,8 @@
 <title>Face Search AI</title>
 
 <!-- Face detection library -->
-<script src="https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/build/common.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/dist/face-api.min.js"></script>
+  
   <style>
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
 
@@ -528,7 +529,7 @@ let modelLoaded = false;
 let detectionCount = 0;
 
 const MODEL_URL =
-"https://cdn.jsdelivr.net/gh/justadudewhohacks/face-api.js-models@master/tiny_face_detector";
+"https://cdn.jsdelivr.net/gh/cgarciagl/face-api.js@0.22.2/weights";
   
 function addHistory(message) {
   const history = document.getElementById("history");
