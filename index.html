@@ -1,0 +1,828 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Face Search AI</title>
+
+<!-- Face detection library -->
+<script src="https://cdn.jsdelivr.net/npm/face-api.js@0.22.2/build/common.min.js"></script>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+:root {
+  --bg: #080d18;
+  --panel: #111a2b;
+  --panel2: #172338;
+  --border: #25334b;
+  --blue: #3985ff;
+  --text: #f4f7ff;
+  --muted: #91a1bb;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: Inter, sans-serif;
+}
+
+button, input { font: inherit; }
+
+button { cursor: pointer; }
+
+.app {
+  display: flex;
+  min-height: 100vh;
+}
+
+.sidebar {
+  width: 245px;
+  background: #0c1423;
+  border-right: 1px solid var(--border);
+  padding: 25px 17px;
+  position: fixed;
+  inset: 0 auto 0 0;
+}
+
+.logo {
+  font-size: 21px;
+  font-weight: 800;
+  margin-bottom: 40px;
+}
+
+.logo span { color: var(--blue); }
+
+.nav-label {
+  color: var(--muted);
+  font-size: 11px;
+  margin: 25px 12px 12px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.nav-item {
+  padding: 13px;
+  border-radius: 9px;
+  color: #bdc9db;
+  margin-bottom: 5px;
+  font-size: 13px;
+}
+
+.nav-item.active {
+  background: #1b3153;
+  color: #69a4ff;
+}
+
+.sidebar-note {
+  position: absolute;
+  bottom: 25px;
+  left: 17px;
+  right: 17px;
+  background: var(--panel);
+  padding: 14px;
+  border-radius: 12px;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.7;
+}
+
+.main {
+  margin-left: 245px;
+  width: calc(100% - 245px);
+  padding: 28px 35px;
+  max-width: 1600px;
+}
+
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 32px;
+}
+
+.topbar h2 {
+  margin: 0;
+  font-size: 23px;
+}
+
+.status {
+  color: #45d69a;
+  font-size: 12px;
+  background: #12352d;
+  padding: 8px 12px;
+  border-radius: 20px;
+}
+
+.welcome {
+  margin-bottom: 25px;
+}
+
+.welcome h1 {
+  font-size: 29px;
+  margin: 0 0 8px;
+}
+
+.welcome p {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: 1.15fr .85fr;
+  gap: 20px;
+}
+
+.card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 15px;
+  padding: 22px;
+  margin-bottom: 20px;
+  min-width: 0;
+}
+
+.card h3 {
+  font-size: 15px;
+  margin: 0 0 8px;
+}
+
+.sub {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.upload-area {
+  border: 1px dashed #3d5274;
+  background: #0c1525;
+  border-radius: 13px;
+  height: 265px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+  margin: 18px 0;
+}
+
+.upload-content {
+  padding: 20px;
+}
+
+.upload-icon {
+  font-size: 43px;
+  margin-bottom: 12px;
+}
+
+.upload-area img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  display: none;
+}
+
+#overlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.primary {
+  background: var(--blue);
+  color: white;
+  border: 0;
+  border-radius: 9px;
+  padding: 13px 18px;
+  font-weight: 600;
+  font-size: 12px;
+}
+
+.secondary {
+  background: #24334b;
+  color: white;
+  border: 1px solid #344968;
+  border-radius: 9px;
+  padding: 12px 16px;
+  font-size: 12px;
+}
+
+.actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.actions button { flex: 1; }
+
+.result-box {
+  margin-top: 17px;
+  padding: 15px;
+  background: #0c1525;
+  border-radius: 10px;
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.8;
+  min-height: 50px;
+}
+
+.search-input {
+  width: 100%;
+  padding: 14px;
+  background: #0c1525;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  color: white;
+  outline: none;
+  margin: 15px 0;
+}
+
+.search-input:focus {
+  border-color: var(--blue);
+}
+
+.social {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 15px;
+  background: #0c1525;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  margin-bottom: 10px;
+}
+
+.social-icon {
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  font-size: 21px;
+  background: #1b2a42;
+  border-radius: 10px;
+}
+
+.social-info { flex: 1; }
+
+.social-info strong {
+  display: block;
+  font-size: 13px;
+}
+
+.social-info small {
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.social button {
+  background: #1e3c68;
+  color: #85b7ff;
+  border: none;
+  padding: 9px 12px;
+  border-radius: 7px;
+  font-size: 11px;
+}
+
+.full { grid-column: 1 / -1; }
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3,1fr);
+  gap: 15px;
+  margin-bottom: 22px;
+}
+
+.stat {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 17px;
+}
+
+.stat small {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.stat h2 {
+  margin: 10px 0 0;
+  font-size: 25px;
+}
+
+.progress {
+  height: 5px;
+  background: #26354d;
+  border-radius: 10px;
+  overflow: hidden;
+  margin-top: 13px;
+}
+
+.progress div {
+  width: 0%;
+  height: 100%;
+  background: var(--blue);
+  transition: width .3s;
+}
+
+.history {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 2;
+}
+
+.footer {
+  text-align: center;
+  padding: 25px;
+  color: #64738a;
+  font-size: 11px;
+}
+
+.hidden { display: none !important; }
+
+@media(max-width:900px) {
+  .sidebar { display: none; }
+  .main {
+    margin: 0;
+    width: 100%;
+    padding: 20px 15px;
+  }
+  .grid { grid-template-columns: 1fr; }
+  .full { grid-column: auto; }
+}
+
+@media(max-width:480px) {
+  .stats { grid-template-columns: 1fr; }
+  .welcome h1 { font-size: 23px; }
+  .topbar h2 { font-size: 18px; }
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+<aside class="sidebar">
+  <div class="logo">◈ FACE<span>SEARCH</span></div>
+
+  <div class="nav-label">Workspace</div>
+  <div class="nav-item active">◈ Dashboard</div>
+  <div class="nav-item">◎ Face Detection</div>
+  <div class="nav-item">⌕ Social Search</div>
+
+  <div class="nav-label">Platforms</div>
+  <div class="nav-item">f Facebook</div>
+  <div class="nav-item">◎ Instagram</div>
+  <div class="nav-item">𝕏 X / Twitter</div>
+
+  <div class="sidebar-note">
+    <strong style="color:white">Privacy Notice</strong><br>
+    Face detection is performed in your browser. No facial identity database or tracking system is used.
+  </div>
+</aside>
+
+<main class="main">
+
+  <header class="topbar">
+    <h2>AI Search Dashboard</h2>
+    <div class="status">● System Ready</div>
+  </header>
+
+  <section class="welcome">
+    <h1>Welcome to Face Search AI</h1>
+    <p>Face detection and public social media profile discovery.</p>
+  </section>
+
+  <section class="stats">
+    <div class="stat">
+      <small>Face Detection</small>
+      <h2 id="faceStat">0</h2>
+      <div class="progress"><div id="progressBar"></div></div>
+    </div>
+    <div class="stat">
+      <small>Search Platforms</small>
+      <h2>03</h2>
+      <small>Facebook · Instagram · X</small>
+    </div>
+    <div class="stat">
+      <small>Detection Status</small>
+      <h2 id="statusStat" style="font-size:17px">Ready</h2>
+      <small>Browser-based detection</small>
+    </div>
+  </section>
+
+  <section class="grid">
+
+    <!-- FACE DETECTION -->
+    <div class="card">
+      <h3>◈ Face Detection Scanner</h3>
+      <p class="sub">Upload a photo to detect visible faces.</p>
+
+      <div class="upload-area" id="uploadArea">
+
+        <div class="upload-content" id="uploadContent">
+          <div class="upload-icon">📷</div>
+          <strong>Upload an Image</strong>
+          <p class="sub">JPG, PNG or WEBP</p>
+          <button class="primary" onclick="document.getElementById('fileInput').click()">
+            Choose Photo
+          </button>
+        </div>
+
+        <img id="preview" alt="Uploaded photo">
+        <canvas id="overlay"></canvas>
+      </div>
+
+      <input type="file" id="fileInput" accept="image/*" hidden>
+
+      <div class="actions">
+        <button class="primary" id="scanBtn" onclick="scanFace()">Start Scanning</button>
+        <button class="secondary" onclick="resetScanner()">Reset</button>
+      </div>
+
+      <div class="result-box" id="scanResult">
+        Waiting for image upload...
+      </div>
+    </div>
+
+    <!-- SOCIAL SEARCH -->
+    <div class="card">
+      <h3>⌕ Public Social Media Search</h3>
+      <p class="sub">
+        Search public profiles using a person's name or username.
+      </p>
+
+      <input
+        class="search-input"
+        id="searchQuery"
+        type="text"
+        placeholder="Enter name or username..."
+      >
+
+      <div class="social">
+        <div class="social-icon">f</div>
+        <div class="social-info">
+          <strong>Facebook</strong>
+          <small>Public profile search</small>
+        </div>
+        <button onclick="searchSocial('facebook')">Search</button>
+      </div>
+
+      <div class="social">
+        <div class="social-icon">📸</div>
+        <div class="social-info">
+          <strong>Instagram</strong>
+          <small>Public profile search</small>
+        </div>
+        <button onclick="searchSocial('instagram')">Search</button>
+      </div>
+
+      <div class="social">
+        <div class="social-icon">𝕏</div>
+        <div class="social-info">
+          <strong>X / Twitter</strong>
+          <small>Public profile search</small>
+        </div>
+        <button onclick="searchSocial('twitter')">Search</button>
+      </div>
+
+      <div class="result-box" id="socialResult">
+        Enter a name or username to begin.
+      </div>
+    </div>
+
+    <!-- ACTIVITY -->
+    <div class="card full">
+      <h3>Recent Activity</h3>
+      <p class="sub">Current browser session activity.</p>
+      <div class="history" id="history">
+        No activity yet.
+      </div>
+    </div>
+
+  </section>
+
+  <div class="footer">
+    FACESEARCH AI © 2026 · Privacy-focused face detection dashboard
+  </div>
+
+</main>
+</div>
+
+<script>
+
+const fileInput = document.getElementById("fileInput");
+const preview = document.getElementById("preview");
+const canvas = document.getElementById("overlay");
+const ctx = canvas.getContext("2d");
+
+let imageLoaded = false;
+let modelLoaded = false;
+let detectionCount = 0;
+
+const MODEL_URL =
+"https://raw.githubusercontent.com/justadudewhohacks/face-api.js/master/weights";
+
+function addHistory(message) {
+  const history = document.getElementById("history");
+
+  if (history.innerText === "No activity yet.") {
+    history.innerHTML = "";
+  }
+
+  const item = document.createElement("div");
+  item.textContent = "• " + new Date().toLocaleTimeString() + " — " + message;
+
+  history.prepend(item);
+}
+
+async function loadModel() {
+  if (modelLoaded) return true;
+
+  document.getElementById("statusStat").innerText = "Loading...";
+
+  try {
+    await faceapi.nets.tinyFaceDetector.loadFromUri(MODEL_URL);
+
+    modelLoaded = true;
+    document.getElementById("statusStat").innerText = "Ready";
+
+    return true;
+
+  } catch (error) {
+    document.getElementById("statusStat").innerText = "Unavailable";
+
+    document.getElementById("scanResult").textContent =
+      "Unable to load the face detection model. Check your internet connection and try again.";
+
+    return false;
+  }
+}
+
+// IMAGE UPLOAD
+
+fileInput.addEventListener("change", function(e) {
+
+  const file = e.target.files[0];
+
+  if (!file) return;
+
+  if (!file.type.startsWith("image/")) {
+    alert("Please select a valid image.");
+    return;
+  }
+
+  if (file.size > 10 * 1024 * 1024) {
+    alert("Maximum image size is 10MB.");
+    return;
+  }
+
+  const reader = new FileReader();
+
+  reader.onload = function(event) {
+
+    preview.onload = function() {
+
+      imageLoaded = true;
+
+      document.getElementById("uploadContent").classList.add("hidden");
+
+      preview.style.display = "block";
+
+      canvas.width = preview.naturalWidth;
+      canvas.height = preview.naturalHeight;
+
+      canvas.style.width = preview.clientWidth + "px";
+      canvas.style.height = preview.clientHeight + "px";
+
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      document.getElementById("scanResult").textContent =
+        "Image uploaded successfully. Ready to scan.";
+
+      document.getElementById("statusStat").innerText = "Image Ready";
+
+      addHistory("Image uploaded");
+    };
+
+    preview.src = event.target.result;
+  };
+
+  reader.readAsDataURL(file);
+
+});
+
+// FACE SCANNING
+
+async function scanFace() {
+
+  if (!imageLoaded) {
+    alert("Please upload an image first.");
+    return;
+  }
+
+  const btn = document.getElementById("scanBtn");
+
+  btn.disabled = true;
+  btn.textContent = "Scanning...";
+
+  document.getElementById("statusStat").innerText = "Scanning";
+  document.getElementById("scanResult").textContent =
+    "Loading detection model...";
+
+  const loaded = await loadModel();
+
+  if (!loaded) {
+    btn.disabled = false;
+    btn.textContent = "Start Scanning";
+    return;
+  }
+
+  document.getElementById("scanResult").textContent =
+    "Analyzing image...";
+
+  try {
+
+    const detections = await faceapi.detectAllFaces(
+      preview,
+      new faceapi.TinyFaceDetectorOptions({
+        inputSize: 416,
+        scoreThreshold: 0.5
+      })
+    );
+
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    const resized = faceapi.resizeResults(detections, {
+      width: canvas.width,
+      height: canvas.height
+    });
+
+    resized.forEach((detection, index) => {
+
+      const box = detection.box;
+
+      ctx.strokeStyle = "#3985ff";
+      ctx.lineWidth = Math.max(3, canvas.width / 250);
+      ctx.shadowColor = "#3985ff";
+      ctx.shadowBlur = 10;
+
+      ctx.strokeRect(
+        box.x,
+        box.y,
+        box.width,
+        box.height
+      );
+
+      ctx.shadowBlur = 0;
+
+      ctx.fillStyle = "#3985ff";
+      ctx.font = "bold 18px Arial";
+
+      ctx.fillText(
+        "FACE " + (index + 1),
+        box.x,
+        Math.max(20, box.y - 8)
+      );
+
+    });
+
+    detectionCount = detections.length;
+
+    document.getElementById("faceStat").textContent =
+      detectionCount;
+
+    document.getElementById("progressBar").style.width =
+      "100%";
+
+    document.getElementById("statusStat").innerText =
+      "Complete";
+
+    if (detectionCount > 0) {
+
+      document.getElementById("scanResult").innerHTML =
+        "<strong style='color:#45d69a'>✓ Detection Complete</strong><br>" +
+        "Faces detected: " + detectionCount +
+        "<br>Face detection confidence: " +
+        Math.round(detections[0].score * 100) +
+        "% (first detected face).<br>" +
+        "No identity or social media account has been identified.";
+
+    } else {
+
+      document.getElementById("scanResult").textContent =
+        "No face detected. Try a clearer, front-facing image.";
+
+    }
+
+    addHistory(detectionCount + " face(s) detected");
+
+  } catch (error) {
+
+    document.getElementById("scanResult").textContent =
+      "Scanning failed. Please try another image.";
+
+    document.getElementById("statusStat").innerText =
+      "Error";
+
+  }
+
+  btn.disabled = false;
+  btn.textContent = "Start Scanning";
+
+}
+
+// SOCIAL MEDIA SEARCH
+
+function searchSocial(platform) {
+
+  const query = document.getElementById("searchQuery")
+    .value.trim();
+
+  if (!query) {
+    alert("Please enter a name or username.");
+    return;
+  }
+
+  let url = "";
+
+  const encoded = encodeURIComponent(query);
+
+  if (platform === "facebook") {
+
+    url = "https://www.facebook.com/search/top?q=" + encoded;
+
+  }
+
+  if (platform === "instagram") {
+
+    url = "https://www.google.com/search?q=" +
+      encodeURIComponent("site:instagram.com " + query);
+
+  }
+
+  if (platform === "twitter") {
+
+    url = "https://x.com/search?q=" +
+      encodeURIComponent(query) +
+      "&src=typed_query";
+
+  }
+
+  document.getElementById("socialResult").textContent =
+    "Opening " + platform + " public search for: " + query;
+
+  addHistory("Public " + platform + " search: " + query);
+
+  window.open(url, "_blank", "noopener,noreferrer");
+
+}
+
+// RESET
+
+function resetScanner() {
+
+  fileInput.value = "";
+  preview.src = "";
+
+  preview.style.display = "none";
+
+  document.getElementById("uploadContent").classList.remove("hidden");
+
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  imageLoaded = false;
+
+  document.getElementById("faceStat").textContent = "0";
+
+  document.getElementById("progressBar").style.width = "0%";
+
+  document.getElementById("statusStat").innerText = "Ready";
+
+  document.getElementById("scanResult").textContent =
+    "Waiting for image upload...";
+
+  addHistory("Scanner reset");
+
+}
+
+// INITIALIZE
+
+window.addEventListener("load", () => {
+
+  loadModel();
+
+});
+
+</script>
+
+</body>
+</html>
