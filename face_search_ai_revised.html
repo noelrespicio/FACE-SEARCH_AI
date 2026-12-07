@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080d18">
+<title>Face Search AI</title>
+<script defer src="https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.15/dist/face-api.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+:root{--bg:#080d18;--panel:#111a2b;--panel2:#0c1525;--border:#25334b;--blue:#3985ff;--text:#f4f7ff;--muted:#91a1bb;--green:#45d69a;--red:#ff7272}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,Arial,sans-serif}button,input{font:inherit}button{cursor:pointer}
+.app{min-height:100vh}.sidebar{width:245px;background:#0c1423;border-right:1px solid var(--border);padding:25px 17px;position:fixed;inset:0 auto 0 0}.logo{font-size:21px;font-weight:800;margin-bottom:40px}.logo span{color:var(--blue)}.nav-label{color:var(--muted);font-size:11px;margin:25px 12px 12px;text-transform:uppercase;letter-spacing:1px}.nav-item{padding:13px;border-radius:9px;color:#bdc9db;margin-bottom:5px;font-size:13px}.nav-item.active{background:#1b3153;color:#69a4ff}.sidebar-note{position:absolute;bottom:25px;left:17px;right:17px;background:var(--panel);padding:14px;border-radius:12px;color:var(--muted);font-size:11px;line-height:1.7}
+.main{margin-left:245px;width:calc(100% - 245px);padding:28px 35px;max-width:1600px}.topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:32px;gap:12px}.topbar h2{margin:0;font-size:23px}.status{color:var(--green);font-size:12px;background:#12352d;padding:8px 12px;border-radius:20px;white-space:nowrap}.welcome{margin-bottom:25px}.welcome h1{font-size:29px;margin:0 0 8px}.welcome p,.sub{color:var(--muted);font-size:13px;line-height:1.65}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:15px;margin-bottom:22px}.stat,.card{background:var(--panel);border:1px solid var(--border);border-radius:15px;padding:19px;min-width:0}.stat small{color:var(--muted);font-size:11px}.stat h2{margin:10px 0 0;font-size:25px}.grid{display:grid;grid-template-columns:1.05fr .95fr;gap:20px}.card{padding:22px;margin-bottom:20px}.card h3{font-size:15px;margin:0 0 8px}.upload-area{border:1px dashed #3d5274;background:var(--panel2);border-radius:13px;height:265px;display:flex;justify-content:center;align-items:center;text-align:center;position:relative;overflow:hidden;margin:18px 0}.upload-content{padding:20px}.upload-icon{font-size:43px;margin-bottom:12px}.upload-area img{max-width:100%;max-height:100%;object-fit:contain;display:none}#overlay{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.primary,.secondary,.danger{border:0;border-radius:9px;padding:12px 16px;font-weight:600;font-size:12px}.primary{background:var(--blue);color:white}.secondary{background:#24334b;color:white;border:1px solid #344968}.danger{background:#48232d;color:#ffb3b3}.actions{display:flex;gap:10px;flex-wrap:wrap}.actions button{flex:1}.result-box{margin-top:15px;padding:14px;background:var(--panel2);border-radius:10px;font-size:12px;color:var(--muted);line-height:1.8;min-height:48px;overflow-wrap:anywhere}.search-input,.field{width:100%;padding:13px;background:var(--panel2);border:1px solid var(--border);border-radius:9px;color:white;outline:none;margin:10px 0}.search-input:focus,.field:focus{border-color:var(--blue)}.social{display:flex;align-items:center;gap:12px;padding:13px;background:var(--panel2);border:1px solid var(--border);border-radius:10px;margin:10px 0}.social-icon{width:40px;height:40px;display:grid;place-items:center;font-size:20px;background:#1b2a42;border-radius:10px}.social-info{flex:1}.social-info strong{display:block;font-size:13px}.social-info small{color:var(--muted);font-size:10px}.social button{background:#1e3c68;color:#85b7ff;border:0;padding:9px 12px;border-radius:7px;font-size:11px}.full{grid-column:1/-1}.notice{padding:12px 14px;border:1px solid #594b2d;background:#292315;color:#e8d7a6;border-radius:10px;font-size:11px;line-height:1.6;margin:12px 0}.profile-list{display:grid;gap:10px;margin-top:14px}.profile{background:var(--panel2);border:1px solid var(--border);padding:13px;border-radius:10px;display:flex;gap:12px;align-items:center}.avatar{width:42px;height:42px;border-radius:50%;background:#1b3153;display:grid;place-items:center;font-weight:800;color:#8bbaff;flex:none}.profile-info{flex:1;min-width:0}.profile-info strong{display:block;font-size:13px}.profile-info small{color:var(--muted);font-size:11px;overflow-wrap:anywhere}.profile a{color:#85b7ff;font-size:11px;text-decoration:none}.profile a:hover{text-decoration:underline}.history{color:var(--muted);font-size:12px;line-height:2}.footer{text-align:center;padding:25px;color:#64738a;font-size:11px}.hidden{display:none!important}.progress{height:5px;background:#26354d;border-radius:10px;overflow:hidden;margin-top:13px}.progress div{height:100%;width:0;background:var(--blue);transition:width .3s}
+@media(max-width:900px){.sidebar{display:none}.main{margin:0;width:100%;padding:20px 15px}.grid{grid-template-columns:1fr}.full{grid-column:auto}}
+@media(max-width:480px){.stats{grid-template-columns:1fr}.welcome h1{font-size:23px}.topbar h2{font-size:18px}.card{padding:17px}.upload-area{height:230px}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar">
+ <div class="logo">◈ FACE<span>SEARCH</span></div>
+ <div class="nav-label">Workspace</div><div class="nav-item active">◈ Dashboard</div><div class="nav-item">◎ Face Detection</div><div class="nav-item">⌕ Public Search</div>
+ <div class="nav-label">Platforms</div><div class="nav-item">f Facebook</div><div class="nav-item">◎ Instagram</div><div class="nav-item">𝕏 X / Twitter</div>
+ <div class="sidebar-note"><strong style="color:white">Privacy Notice</strong><br>Face detection runs in your browser. A face is never used to identify a person or locate their social-media account. Directory profiles are added voluntarily.</div>
+</aside>
+<main class="main">
+<header class="topbar"><h2>AI Search Dashboard</h2><div class="status" id="systemStatus">● Ready</div></header>
+<section class="welcome"><h1>Welcome to Face Search AI</h1><p>Detect faces, search public profiles by text, and browse a voluntary profile directory.</p></section>
+<section class="stats">
+ <div class="stat"><small>Faces Detected</small><h2 id="faceStat">0</h2><div class="progress"><div id="progressBar"></div></div></div>
+ <div class="stat"><small>Search Platforms</small><h2>03</h2><small>Facebook · Instagram · X</small></div>
+ <div class="stat"><small>Detection Status</small><h2 id="statusStat" style="font-size:17px">Ready</h2><small id="modelStatus">Model loads when you scan</small></div>
+</section>
+<section class="grid">
+ <div class="card">
+  <h3>◈ Face Detection Scanner</h3><p class="sub">Upload a clear photo to detect visible faces only.</p>
+  <div class="upload-area" id="uploadArea">
+   <div class="upload-content" id="uploadContent"><div class="upload-icon">📷</div><strong>Upload an Image</strong><p class="sub">JPG, PNG or WEBP · Max 10MB</p><button class="primary" id="chooseBtn">Choose Photo</button></div>
+   <img id="preview" alt="Uploaded photo"><canvas id="overlay"></canvas>
+  </div>
+  <input type="file" id="fileInput" accept="image/jpeg,image/png,image/webp" hidden>
+  <div class="actions"><button class="primary" id="scanBtn">Start Scanning</button><button class="secondary" id="resetBtn">Reset</button></div>
+  <div class="result-box" id="scanResult" aria-live="polite">Waiting for image upload...</div>
+  <div class="notice">This scanner detects face locations only. It cannot tell who a person is, find their Facebook account, or compare their identity.</div>
+ </div>
+ <div class="card">
+  <h3>⌕ Public Social Media Search</h3><p class="sub">Search by a name or username you already know.</p>
+  <input class="search-input" id="searchQuery" type="text" maxlength="100" placeholder="Enter name or username..." autocomplete="off">
+  <div class="social"><div class="social-icon">f</div><div class="social-info"><strong>Facebook</strong><small>Public search results</small></div><button data-platform="facebook">Search</button></div>
+  <div class="social"><div class="social-icon">📸</div><div class="social-info"><strong>Instagram</strong><small>Search public pages</small></div><button data-platform="instagram">Search</button></div>
+  <div class="social"><div class="social-icon">𝕏</div><div class="social-info"><strong>X / Twitter</strong><small>Search public posts and profiles</small></div><button data-platform="x">Search</button></div>
+  <div class="result-box" id="socialResult" aria-live="polite">Enter a name or username to begin.</div>
+ </div>
+ <div class="card full">
+  <h3>👥 Voluntary Profile Directory</h3><p class="sub">People may add their own public profile link with their permission. Search this directory by name or username; photos are not used for identity matching.</p>
+  <div class="notice">Demo storage: profiles are saved only in this browser using localStorage. This is not a shared online database. For a real multi-user directory, connect a secure backend and obtain consent.</div>
+  <form id="profileForm">
+   <input class="field" id="profileName" placeholder="Your name / display name" maxlength="80" required>
+   <input class="field" id="profileUsername" placeholder="Username (optional)" maxlength="80">
+   <input class="field" id="profileUrl" type="url" placeholder="Your public Facebook / Instagram / X profile URL" required>
+   <label style="display:flex;gap:9px;align-items:flex-start;color:var(--muted);font-size:11px;line-height:1.5;margin:8px 0 14px"><input type="checkbox" id="consent" required style="margin-top:2px"> I confirm this is my own profile or I have permission to submit it, and I agree to display this information in this browser's directory.</label>
+   <button class="primary" type="submit">Add My Profile</button>
+  </form>
+  <input class="search-input" id="directorySearch" placeholder="Search directory by name or username..." maxlength="100">
+  <div class="profile-list" id="profileList"></div>
+ </div>
+ <div class="card full"><h3>Recent Activity</h3><p class="sub">Activity from this browser session.</p><div class="history" id="history">No activity yet.</div></div>
+</section>
+<div class="footer">FACESEARCH AI © 2026 · Privacy-focused face detection and voluntary public profile search</div>
+</main>
+</div>
+<script>
+(() => {
+"use strict";
+const $ = id => document.getElementById(id);
+const fileInput=$("fileInput"), preview=$("preview"), canvas=$("overlay"), ctx=canvas.getContext("2d");
+let imageLoaded=false, modelLoaded=false, modelPromise=null;
+const MODEL_URL="https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.15/model/";
+function history(message){
+ const box=$("history");
+ if(box.textContent==="No activity yet.") box.textContent="";
+ const item=document.createElement("div");
+ item.textContent="• "+new Date().toLocaleTimeString()+" — "+message;
+ box.prepend(item);
+}
+function setStatus(text){$("statusStat").textContent=text;}
+function loadModel(){
+ if(modelLoaded) return Promise.resolve(true);
+ if(modelPromise) return modelPromise;
+ modelPromise=(async()=>{
+  $("modelStatus").textContent="Loading detection model...";
+  if(!window.faceapi) throw new Error("Face detection library did not load. Check your connection or CDN access.");
+  await faceapi.nets.tinyFaceDetector.loadFromUri(MODEL_URL);
+  modelLoaded=true; $("modelStatus").textContent="Detection model loaded"; return true;
+ })().catch(err=>{
+  console.error(err); $("modelStatus").textContent="Model unavailable";
+  $("scanResult").textContent="Could not load the face detection model: "+err.message+" You can still use public profile search and the voluntary directory.";
+  modelPromise=null; return false;
+ });
+ return modelPromise;
+}
+$("chooseBtn").addEventListener("click",()=>fileInput.click());
+fileInput.addEventListener("change",e=>{
+ const file=e.target.files && e.target.files[0]; if(!file)return;
+ if(!file.type.startsWith("image/")){alert("Please choose an image file.");fileInput.value="";return;}
+ if(file.size>10*1024*1024){alert("Maximum image size is 10MB.");fileInput.value="";return;}
+ const reader=new FileReader();
+ reader.onerror=()=>{$("scanResult").textContent="Could not read this image. Please try another file.";};
+ reader.onload=event=>{
+  preview.onload=()=>{
+   imageLoaded=true; $("uploadContent").classList.add("hidden");preview.style.display="block";
+   canvas.width=preview.naturalWidth;canvas.height=preview.naturalHeight;
+   canvas.style.width=preview.clientWidth+"px";canvas.style.height=preview.clientHeight+"px";
+   ctx.clearRect(0,0,canvas.width,canvas.height);$("scanResult").textContent="Image uploaded. Ready to detect faces.";
+   setStatus("Image ready");$("faceStat").textContent="0";$("progressBar").style.width="0%";history("Image uploaded");
+  };
+  preview.onerror=()=>{$("scanResult").textContent="This image could not be displayed. Try a JPG or PNG.";};
+  preview.src=event.target.result;
+ };
+ reader.readAsDataURL(file);
+});
+$("scanBtn").addEventListener("click",async()=>{
+ if(!imageLoaded){alert("Please upload an image first.");return;}
+ const btn=$("scanBtn");btn.disabled=true;btn.textContent="Scanning...";setStatus("Loading");
+ $("scanResult").textContent="Loading detection model. Please wait...";
+ const ok=await loadModel();
+ if(!ok){setStatus("Model error");btn.disabled=false;btn.textContent="Start Scanning";return;}
+ try{
+  setStatus("Scanning");$("scanResult").textContent="Analyzing image...";
+  const detections=await faceapi.detectAllFaces(preview,new faceapi.TinyFaceDetectorOptions({inputSize:416,scoreThreshold:.45}));
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  const resized=faceapi.resizeResults(detections,{width:canvas.width,height:canvas.height});
+  resized.forEach((d,i)=>{
+   const b=d.box;ctx.strokeStyle="#3985ff";ctx.lineWidth=Math.max(3,canvas.width/250);ctx.shadowColor="#3985ff";ctx.shadowBlur=9;ctx.strokeRect(b.x,b.y,b.width,b.height);ctx.shadowBlur=0;
+   ctx.fillStyle="#3985ff";ctx.font="bold 18px Arial";ctx.fillText("FACE "+(i+1),b.x,Math.max(20,b.y-8));
+  });
+  $("faceStat").textContent=String(detections.length);$("progressBar").style.width="100%";setStatus("Complete");
+  $("scanResult").textContent=detections.length
+   ? "Detection complete. Faces detected: "+detections.length+". This is face-location detection only; no person or social-media account was identified."
+   : "No face detected. Try a clear, front-facing image with better lighting.";
+  history(detections.length+" face(s) detected");
+ }catch(err){console.error(err);setStatus("Error");$("scanResult").textContent="Scanning failed: "+(err.message||"Unknown error")+". Try another image or reload the page.";}
+ finally{btn.disabled=false;btn.textContent="Start Scanning";}
+});
+$("resetBtn").addEventListener("click",()=>{
+ fileInput.value="";preview.removeAttribute("src");preview.style.display="none";$("uploadContent").classList.remove("hidden");
+ ctx.clearRect(0,0,canvas.width,canvas.height);imageLoaded=false;$("faceStat").textContent="0";$("progressBar").style.width="0%";
+ setStatus("Ready");$("scanResult").textContent="Waiting for image upload...";history("Scanner reset");
+});
+function searchSocial(platform){
+ const q=$("searchQuery").value.trim();if(!q){alert("Please enter a name or username.");return;}
+ const encoded=encodeURIComponent(q);let url;
+ if(platform==="facebook")url="https://www.facebook.com/search/top?q="+encoded;
+ else if(platform==="instagram")url="https://www.google.com/search?q="+encodeURIComponent("site:instagram.com "+q);
+ else url="https://x.com/search?q="+encoded;
+ $("socialResult").textContent="Opening "+platform+" search results for: "+q+". Results are supplied by that platform and are not identity matches.";
+ history("Public "+platform+" text search: "+q);
+ const win=window.open(url,"_blank","noopener,noreferrer");
+ if(!win)$("socialResult").textContent+=" If the page did not open, allow pop-ups or use your browser's new-tab option.";
+}
+document.querySelectorAll("[data-platform]").forEach(btn=>btn.addEventListener("click",()=>searchSocial(btn.dataset.platform)));
+function validProfileUrl(raw){
+ try{const u=new URL(raw);return u.protocol==="https:" && /(^|\.)((facebook\.com)|(fb\.com)|(instagram\.com)|(x\.com)|(twitter\.com))$/i.test(u.hostname);}
+ catch{return false;}
+}
+function getProfiles(){try{const data=JSON.parse(localStorage.getItem("facesearch_optin_profiles")||"[]");return Array.isArray(data)?data:[];}catch{return [];}}
+function saveProfiles(list){localStorage.setItem("facesearch_optin_profiles",JSON.stringify(list));}
+function renderProfiles(){
+ const q=$("directorySearch").value.trim().toLowerCase();
+ const list=getProfiles().filter(p=>(p.name+" "+(p.username||"")).toLowerCase().includes(q));
+ const root=$("profileList");root.replaceChildren();
+ if(!list.length){const empty=document.createElement("div");empty.className="result-box";empty.textContent=q?"No directory entries match that name or username.":"No profiles added yet. A person can add their own profile above.";root.append(empty);return;}
+ list.forEach(p=>{
+  const card=document.createElement("div");card.className="profile";
+  const avatar=document.createElement("div");avatar.className="avatar";avatar.textContent=(p.name.trim()[0]||"?").toUpperCase();
+  const info=document.createElement("div");info.className="profile-info";
+  const name=document.createElement("strong");name.textContent=p.name;
+  const username=document.createElement("small");username.textContent=p.username?"@"+p.username:"Voluntary listing";
+  const link=document.createElement("a");link.href=p.url;link.target="_blank";link.rel="noopener noreferrer";link.textContent="Open public profile";
+  info.append(name,username,document.createElement("br"),link);card.append(avatar,info);root.append(card);
+ });
+}
+$("profileForm").addEventListener("submit",e=>{
+ e.preventDefault();
+ const name=$("profileName").value.trim(),username=$("profileUsername").value.trim(),url=$("profileUrl").value.trim();
+ if(!name||!url||!$("consent").checked){alert("Complete the required fields and confirm consent.");return;}
+ if(!validProfileUrl(url)){alert("Please enter a valid HTTPS Facebook, Instagram, or X profile URL.");return;}
+ const profiles=getProfiles();profiles.unshift({name,username,url,createdAt:new Date().toISOString()});
+ try{saveProfiles(profiles);$("profileForm").reset();renderProfiles();history("Voluntary profile added to this browser directory");alert("Profile added to this browser's directory.");}
+ catch(err){alert("Could not save the profile. Your browser storage may be full or disabled.");}
+});
+$("directorySearch").addEventListener("input",renderProfiles);
+renderProfiles();
+$("systemStatus").textContent="● Ready";
+})();
+</script>
+</body>
+</html>
